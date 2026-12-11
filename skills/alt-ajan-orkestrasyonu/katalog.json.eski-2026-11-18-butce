@@ -1,0 +1,242 @@
+{
+  "_aciklama": "Model kataloğu. dispatch.py ve orkestratör okur. Rakamlar 2026-11-10 itibarıyla; kaynağı 'kanit' alanında. '(doğrulanmadı)' yazanları kullanmadan önce kontrol et. Yeni ölçüm gelince burası güncellenir, SKILL.md değişmez.",
+  "esikler": {
+    "min_kota_yuzde": 20,
+    "en_fazla_paralel": 4,
+    "is_basina_cagri": 4
+  },
+  "denetci_sirasi": [
+    "flash",
+    "deepseek",
+    "sonnet",
+    "argon"
+  ],
+  "orkestrator": {
+    "varsayilan": "deepseek",
+    "yedek": "argon",
+    "gerekce": "DeepSeek ucuz, Google ve Claude kotalarını yemiyor, 2026-11-10 denemesinde Argon kadar iyi planladı (tek örnek). Mistral'de Public Preview olduğu için kaldırılırsa veya erişilemezse Argon yönetir. Orkestratör kod yazmaz; işçi DeepSeek ayrı oturumdur.",
+    "calistirma": "vibe --model deepseek-v4-1-flash --yolo -p '<görev + SKILL.md yolu>' (boş scratch klasöründe)"
+  },
+  "modeller": {
+    "deepseek": {
+      "motor": "vibe",
+      "kimlik": "deepseek-v4-1-flash",
+      "havuz": "mistral",
+      "aile": "deepseek",
+      "kullan": true,
+      "girdi": [
+        "metin",
+        "resim (Mistral dokümanı söylüyor, vibe üzerinden denenmedi)"
+      ],
+      "fiyat_usd_1M": "0.3 giriş / 1.2 çıkış / 0.007 önbellekli giriş",
+      "guclu": [
+        "kod yazma ve değiştirme",
+        "ajan ve terminal işi",
+        "toplu basit iş",
+        "test başına en ucuz"
+      ],
+      "zayif": [
+        "uydurma oranı yüksek (AA-Omniscience %61)",
+        "hukuk ve bilgi sorularında Gemini 3.8 Flash'ın gerisinde",
+        "ses ve video girdisi yok"
+      ],
+      "kanit": [
+        "Vals Index %61.3, test başı $0.66 (Gemini 3.8 Flash %56.0, $5.03)",
+        "Vals Terminal-Bench 4.0 %31.8, test başı $0.54",
+        "Kendi ölçümüm (tek koşu): 16/16 kod testi, 5/5 hata, 26-39 sn"
+      ],
+      "not": "Mistral'de Public Preview. Kalan kota okunamıyor (vibe planı EDU). Boş istem bile ~14.6K giriş tokenı (~$0.003) tutuyor. --disabled-tools bash: bash çağrısı denenir ama onay politikası reddeder (tool_denied), dosya oluşmaz (2026-11-10 testi, tek örnek). Bayraksız veya file_system.bash ile kapatılınca komut çalışır. Resim üretemez."
+    },
+    "flash": {
+      "motor": "agy",
+      "kimlik": "gemini-3.8-flash-medium",
+      "havuz": "Gemini Models",
+      "aile": "gemini",
+      "kullan": true,
+      "girdi": [
+        "metin",
+        "resim",
+        "ses",
+        "video",
+        "pdf"
+      ],
+      "fiyat_usd_1M": "0.75 giriş / 3.75 çıkış (tanıtım fiyatı 31 Aralık 2026'ya kadar, sonra iki katı gibi görünüyor)",
+      "guclu": [
+        "uzun doküman okuma",
+        "ses/video/resim girdisi",
+        "bilgi doğruluğu ve hukuk",
+        "zor bilim",
+        "görsel anlama"
+      ],
+      "zayif": [
+        "ajan ve terminal işi",
+        "test başı DeepSeek'in ~8 katı pahalı",
+        "uydurma oranı %55",
+        "benim ölçümümde DeepSeek'ten yavaş (79-82 sn)"
+      ],
+      "kanit": [
+        "Vals Terminal-Bench 4.0 %19.7",
+        "AA-Omniscience doğruluk %50.5 (DeepSeek %38.9); CritPt %46.5 (DeepSeek %27.5); MMMU-Pro %85.6 (DeepSeek %79.7)",
+        "Vals Legal Index %50.4 (DeepSeek %29.7)"
+      ],
+      "not": "medium varsayılan. high için flash-high: ajan raporuna göre +1 puan için %24 pahalı (doğrulanmadı)."
+    },
+    "flash-high": {
+      "motor": "agy",
+      "kimlik": "gemini-3.8-flash-high",
+      "havuz": "Gemini Models",
+      "aile": "gemini",
+      "kullan": true,
+      "girdi": [
+        "metin",
+        "resim",
+        "ses",
+        "video",
+        "pdf"
+      ],
+      "fiyat_usd_1M": "flash ile aynı",
+      "guclu": [
+        "flash ile aynı"
+      ],
+      "zayif": [
+        "flash ile aynı",
+        "medium'dan pahalı ve yavaş"
+      ],
+      "kanit": [
+        "Kendi ölçümüm: 5/5 hata, 16/16 kod testi"
+      ],
+      "not": "Kota darsa medium kullan."
+    },
+    "argon": {
+      "motor": "agy",
+      "kimlik": "gemini-4-argon-medium",
+      "havuz": "Gemini 4 Argon",
+      "aile": "gemini",
+      "kullan": true,
+      "girdi": [
+        "metin",
+        "resim",
+        "ses",
+        "video",
+        "pdf"
+      ],
+      "fiyat_usd_1M": "2 giriş / 10 çıkış (30 Kasım 2026'ya kadar), 1 Aralık'tan sonra 4 / 20",
+      "guclu": [
+        "zor hata avı",
+        "bağımsız denetim ikinci görüş",
+        "ajan işi (Terminal-Bench %57.6)",
+        "düşük uydurma (%4-15, doğrulanmadı)"
+      ],
+      "zayif": [
+        "test başı $17.64: DeepSeek'in ~33 katı",
+        "ağır ve yavaş",
+        "tek koşumda kod çıktısında yazım hatası yaptı",
+        "Sonnet 5.5'ten düşük (Vals Terminal-Bench)"
+      ],
+      "kanit": [
+        "Vals Terminal-Bench 4.0 %57.6, test başı $17.64",
+        "Kendi ölçümüm: 5/5 hata; kod görevinde yazım hatası, düzeltince 16/16"
+      ],
+      "not": "Ayrı havuz gibi davranıyor: 2026-11-10'da ~4 dk'lık Argon orkestrasyonu + 1 Argon işçi çağrısı Argon haftalığını %66 -> %64 yaptı, 'Gemini Models' %6'da kaldı (tek ölçüm). Yalnızca seçilmiş küçük parçalarda kullan."
+    },
+    "argon-high": {
+      "motor": "agy",
+      "kimlik": "gemini-4-argon-high",
+      "havuz": "Gemini 4 Argon",
+      "aile": "gemini",
+      "kullan": true,
+      "girdi": [
+        "metin",
+        "resim",
+        "ses",
+        "video",
+        "pdf"
+      ],
+      "fiyat_usd_1M": "argon ile aynı",
+      "guclu": [
+        "argon ile aynı"
+      ],
+      "zayif": [
+        "argon ile aynı",
+        "daha pahalı"
+      ],
+      "kanit": [],
+      "not": "Yalnızca medium'un çözemediği iş için."
+    },
+    "sonnet": {
+      "motor": "agy",
+      "kimlik": "claude-sonnet-5-5-medium",
+      "havuz": "Claude and GPT models",
+      "aile": "claude",
+      "kullan": true,
+      "girdi": [
+        "metin",
+        "resim"
+      ],
+      "fiyat_usd_1M": "bilinmiyor (agy kotasından düşer)",
+      "guclu": [
+        "bağımsız denetim ve 'çürüt' görevi",
+        "zor sistem kodu",
+        "Vals Terminal-Bench %64.1"
+      ],
+      "zayif": [
+        "havuz küçük: tek küçük çağrı 5 saatlik kotanın %3'ünü yedi (tek ölçüm)"
+      ],
+      "kanit": [
+        "Vals Terminal-Bench 4.0 %64.1, test başı $10.75"
+      ],
+      "not": "Claude Code üyeliğinden ayrı havuz olduğu varsayılıyor. Nadir ve değerli işlere sakla."
+    },
+    "resim": {
+      "motor": "agy",
+      "kimlik": "gemini-4-argon-low",
+      "havuz": "Gemini 4 Argon",
+      "aile": "gemini",
+      "kullan": true,
+      "yaz": true,
+      "yetenek": "resim üretimi (dosya çıktısı)",
+      "girdi": [
+        "metin"
+      ],
+      "fiyat_usd_1M": "bilinmiyor (agy kotasından düşer)",
+      "guclu": [
+        "fotogerçekçi resim üretimi",
+        "dosyayı scratch klasörüne kaydeder, meta.json'da yolu listelenir"
+      ],
+      "zayif": [
+        "üretimi modelin kendisi değil agy'nin image-generator alt ajanı yapıyor, arkadaki model bilinmiyor",
+        "Türkçe yazı içeren görsellerde kalite denenmedi"
+      ],
+      "kanit": [
+        "2026-11-10 tek deneme: 'ayda yürüyen astronot' istemi 1376x768 JPEG üretti, resme baktım istenen şey çıktı",
+        "Maliyet: Argon haftalığı yaklaşık %1 (çağrı + üretim birlikte), 'Gemini Models' havuzu değişmedi"
+      ],
+      "not": "DeepSeek (vibe) resim üretemez: aynı istemde 'ARAÇ YOK' dedi. Gemini 3.8 Flash'ın kendisi de resim üretmez (Google dokümanı), ama agy'nin üretim aracı herhangi bir agy modeliyle tetiklenebilir. Flash kotası düşükken Argon low kullan."
+    },
+    "glm": {
+      "motor": "vibe",
+      "kimlik": "glm-5-3",
+      "havuz": "mistral",
+      "aile": "glm",
+      "kullan": false,
+      "neden_kapali": "Kullanıcı kararı: kullanılmayacak. API'de DeepSeek'ten ~10 kat pahalı; kendi testimde büyük harf birimde hata verdi.",
+      "girdi": [
+        "metin"
+      ],
+      "kanit": []
+    },
+    "glm-flash": {
+      "motor": "vibe",
+      "kimlik": "glm-5-3-flash",
+      "havuz": "mistral",
+      "aile": "glm",
+      "kullan": false,
+      "neden_kapali": "Kullanıcı kararı: kullanılmayacak. Vals Index'te DeepSeek'ten düşük ve test başı ~3 kat pahalı.",
+      "girdi": [
+        "metin",
+        "resim"
+      ],
+      "kanit": []
+    }
+  }
+}
